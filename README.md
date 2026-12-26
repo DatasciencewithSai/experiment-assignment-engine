@@ -1,7 +1,7 @@
 # experiment-assignment-engine
 
-Decides which variant of an A/B test each user sees. The same user always gets the same answer, nothing is
-stored per user, and simulations check that the split is fair and that tests don't interfere.
+Decides which variant of an A/B test each user sees, logs who actually saw it, and reads the result. The same
+user always gets the same answer with no stored assignments, and simulations check every step.
 
 ![Demo](docs/demo.png)
 
@@ -31,7 +31,37 @@ decision.variant, decision.reason, decision.in_analysis
 srm_p_value([5_010, 4_990], [1, 1])  # sample ratio check
 ```
 
-As a service: `pip install -e ".[api]"`, then `uvicorn assignment.api:app` and `POST /assign`.
+As a service: `pip install -e ".[api]"`, then `uvicorn assignment.api:app`. `POST /assign` says what to show;
+`POST /expose` records that the user reached it. Send both the same body.
+
+## From plan to decision
+
+```bash
+pip install -e ".[analysis]"
+python examples/end_to_end.py
+```
+
+```python
+from assignment import ExposureLog
+from assignment.analysis import MetricSpec, analyze
+
+log = ExposureLog("exposures.db")
+log.log(decision, ts)  # when the user reaches the paywall
+
+result = analyze(
+    experiment,
+    log.read("new_paywall"),
+    outcomes,  # (user id, event name, time, value)
+    [
+        MetricSpec("purchase rate", "purchase", role="oec"),
+        MetricSpec("cancel rate", "cancel", role="guardrail", higher_is_better=False),
+    ],
+    planned_per_arm=6_693,
+)
+result.decision  # keep running | invalid | ship | don't ship | inconclusive
+```
+
+The statistics come from `abtest`, the library in `experimentation_ab_testing`.
 
 ## Recompute an assignment in Databricks SQL
 
@@ -52,8 +82,13 @@ Checked against the Python engine on open-source Spark 4.3, not on a Databricks 
 | And with FNV-1a, user id first? | 100% flagged, though the 50/50 split looks fine |
 | Do users switch variant when traffic grows? | None of 2,001 with two hashes; 989 of 1,994 with one |
 | What does reusing a salt do? | 93% false alarms in the simulated case, against 5.5% with a fresh salt |
+| Does the full pipeline raise false alarms? | 4.3% of 400 no-effect tests were significant; the target is 5% |
+| Does it find a real 15% lift? | 84% of 400 tests; the plan was sized for 80% |
+| What if users are logged on assignment? | It finds the same lift 68% of the time |
+| What if 10% of treatment logs are lost? | 399 of 400 tests stopped as invalid |
 
-Run them with `pip install -e ".[sims]"` and `python sims/run.py` (several minutes).
+Run them with `pip install -e ".[sims]"`, then `python sims/run.py` and `python sims/end_to_end.py`
+(several minutes each).
 
 ## Related repos
 

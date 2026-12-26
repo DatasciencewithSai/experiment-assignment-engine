@@ -81,5 +81,21 @@
     const den = (a + b) * (c + d) * (a + c) * (b + d);
     return den ? chi1((a + b + c + d) * (a * d - b * c) ** 2 / den) : 1;
   }
-  root.Assign = { sha256Hex, fnv1a, bucket, assign, srm, indep, chi1 };
+  // Users per arm to detect `lift` (relative) at 5% significance and 80% power, as in abtest
+  function sampleSize(base, lift) {
+    const p2 = base * (1 + lift), m = (base + p2) / 2;
+    const s = 1.959963984540054 * Math.sqrt(2 * m * (1 - m)) +
+      0.8416212335729143 * Math.sqrt(base * (1 - base) + p2 * (1 - p2));
+    return Math.ceil(s * s / (p2 - base) ** 2);
+  }
+  // One conversion metric, 50/50 split: the same rules as assignment/analysis.py
+  function readout({ n, x, planned }) {
+    const [a, b] = [x[0] / n[0], x[1] / n[1]], diff = b - a, srmP = srm(n[0], n[1]);
+    const se = Math.sqrt(a * (1 - a) / n[0] + b * (1 - b) / n[1]);
+    const p = chi1((diff / se) ** 2), half = 1.959963984540054 * se;
+    const decision = srmP < 0.0005 ? "invalid" : Math.min(...n) < planned ? "keep running"
+      : p >= 0.05 ? "inconclusive" : diff > 0 ? "ship" : "don't ship";
+    return { rates: [a, b], diff, low: diff - half, high: diff + half, p, srmP, decision };
+  }
+  root.Assign = { sha256Hex, fnv1a, bucket, assign, srm, indep, chi1, sampleSize, readout };
 })(typeof window === "undefined" ? globalThis : window);

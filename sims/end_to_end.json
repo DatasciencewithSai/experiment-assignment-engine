@@ -1,0 +1,51 @@
+{
+  "runs": 400,
+  "no_effect": {
+    "decisions": {
+      "inconclusive": 375,
+      "don't ship": 15,
+      "ship": 10
+    },
+    "purchase_significant": 0.0425,
+    "ci95": [
+      0.025,
+      0.067
+    ]
+  },
+  "real_effect": {
+    "decisions": {
+      "ship": 329,
+      "don't ship": 8,
+      "inconclusive": 63
+    },
+    "purchase_significant": 0.8375,
+    "ci95": [
+      0.798,
+      0.872
+    ]
+  },
+  "real_effect_logged_at_assignment": {
+    "decisions": {
+      "ship": 266,
+      "inconclusive": 124,
+      "don't ship": 9,
+      "invalid": 1
+    },
+    "purchase_significant": 0.6825,
+    "ci95": [
+      0.634,
+      0.728
+    ]
+  },
+  "no_effect_10pct_treatment_logs_lost": {
+    "decisions": {
+      "invalid": 399,
+      "keep running": 1
+    },
+    "purchase_significant": 0.0525,
+    "ci95": [
+      0.033,
+      0.079
+    ]
+  }
+}
