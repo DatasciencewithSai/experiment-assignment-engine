@@ -1,0 +1,12 @@
+{
+  "holdout": 200,
+  "experiments": [
+    {"key": "checkout_button", "layer": "checkout", "status": "running",
+     "variants": {"control": 5000, "treatment": 5000}, "slots": [[0, 6000]]},
+    {"key": "checkout_copy", "layer": "checkout", "status": "running",
+     "variants": {"control": 3334, "short": 3333, "long": 3333}, "slots": [[6000, 10000]]},
+    {"key": "search_ranking", "layer": "search", "status": "running",
+     "variants": {"control": 5000, "treatment": 5000}, "slots": [[0, 10000]],
+     "targeting": [{"attribute": "country", "op": "in", "value": ["US", "CA"]}]}
+  ]
+}

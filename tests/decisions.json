@@ -1,0 +1,287 @@
+{
+"experiment": {
+"key": "demo",
+"layer": "main",
+"variants": {
+"control": 3334,
+"b": 3333,
+"c": 3333
+},
+"salt": "exp.demo",
+"slots": [
+[
+0,
+4000
+]
+],
+"targeting": [],
+"overrides": {},
+"status": "running"
+},
+"decisions": [
+{
+"unit_id": "user-0",
+"variant": null,
+"layer_bucket": 4346,
+"variant_bucket": null
+},
+{
+"unit_id": "user-1",
+"variant": null,
+"layer_bucket": 8631,
+"variant_bucket": null
+},
+{
+"unit_id": "user-2",
+"variant": null,
+"layer_bucket": 7781,
+"variant_bucket": null
+},
+{
+"unit_id": "user-3",
+"variant": null,
+"layer_bucket": 7194,
+"variant_bucket": null
+},
+{
+"unit_id": "user-4",
+"variant": "b",
+"layer_bucket": 655,
+"variant_bucket": 5824
+},
+{
+"unit_id": "user-5",
+"variant": null,
+"layer_bucket": 6102,
+"variant_bucket": null
+},
+{
+"unit_id": "user-6",
+"variant": null,
+"layer_bucket": 6157,
+"variant_bucket": null
+},
+{
+"unit_id": "user-7",
+"variant": null,
+"layer_bucket": 9839,
+"variant_bucket": null
+},
+{
+"unit_id": "user-8",
+"variant": null,
+"layer_bucket": 4045,
+"variant_bucket": null
+},
+{
+"unit_id": "user-9",
+"variant": "control",
+"layer_bucket": 3168,
+"variant_bucket": 3102
+},
+{
+"unit_id": "user-10",
+"variant": null,
+"layer_bucket": 6665,
+"variant_bucket": null
+},
+{
+"unit_id": "user-11",
+"variant": null,
+"layer_bucket": 6228,
+"variant_bucket": null
+},
+{
+"unit_id": "user-12",
+"variant": null,
+"layer_bucket": 9099,
+"variant_bucket": null
+},
+{
+"unit_id": "user-13",
+"variant": null,
+"layer_bucket": 7982,
+"variant_bucket": null
+},
+{
+"unit_id": "user-14",
+"variant": "c",
+"layer_bucket": 3520,
+"variant_bucket": 6667
+},
+{
+"unit_id": "user-15",
+"variant": null,
+"layer_bucket": 7446,
+"variant_bucket": null
+},
+{
+"unit_id": "user-16",
+"variant": null,
+"layer_bucket": 5882,
+"variant_bucket": null
+},
+{
+"unit_id": "user-17",
+"variant": null,
+"layer_bucket": 7683,
+"variant_bucket": null
+},
+{
+"unit_id": "user-18",
+"variant": null,
+"layer_bucket": 4061,
+"variant_bucket": null
+},
+{
+"unit_id": "user-19",
+"variant": "c",
+"layer_bucket": 1570,
+"variant_bucket": 8057
+},
+{
+"unit_id": "user-20",
+"variant": null,
+"layer_bucket": 9232,
+"variant_bucket": null
+},
+{
+"unit_id": "user-21",
+"variant": null,
+"layer_bucket": 9705,
+"variant_bucket": null
+},
+{
+"unit_id": "user-22",
+"variant": "control",
+"layer_bucket": 596,
+"variant_bucket": 1030
+},
+{
+"unit_id": "user-23",
+"variant": "b",
+"layer_bucket": 3837,
+"variant_bucket": 6610
+},
+{
+"unit_id": "user-24",
+"variant": null,
+"layer_bucket": 6244,
+"variant_bucket": null
+},
+{
+"unit_id": "user-25",
+"variant": "b",
+"layer_bucket": 404,
+"variant_bucket": 6528
+},
+{
+"unit_id": "user-26",
+"variant": "b",
+"layer_bucket": 467,
+"variant_bucket": 3948
+},
+{
+"unit_id": "user-27",
+"variant": null,
+"layer_bucket": 6245,
+"variant_bucket": null
+},
+{
+"unit_id": "user-28",
+"variant": "c",
+"layer_bucket": 203,
+"variant_bucket": 8232
+},
+{
+"unit_id": "user-29",
+"variant": null,
+"layer_bucket": 6974,
+"variant_bucket": null
+},
+{
+"unit_id": "user-30",
+"variant": null,
+"layer_bucket": 5728,
+"variant_bucket": null
+},
+{
+"unit_id": "user-31",
+"variant": "b",
+"layer_bucket": 2503,
+"variant_bucket": 5471
+},
+{
+"unit_id": "user-32",
+"variant": null,
+"layer_bucket": 7713,
+"variant_bucket": null
+},
+{
+"unit_id": "user-33",
+"variant": null,
+"layer_bucket": 4155,
+"variant_bucket": null
+},
+{
+"unit_id": "user-34",
+"variant": null,
+"layer_bucket": 5699,
+"variant_bucket": null
+},
+{
+"unit_id": "user-35",
+"variant": null,
+"layer_bucket": 4930,
+"variant_bucket": null
+},
+{
+"unit_id": "user-36",
+"variant": null,
+"layer_bucket": 5771,
+"variant_bucket": null
+},
+{
+"unit_id": "user-37",
+"variant": null,
+"layer_bucket": 5089,
+"variant_bucket": null
+},
+{
+"unit_id": "user-38",
+"variant": null,
+"layer_bucket": 7102,
+"variant_bucket": null
+},
+{
+"unit_id": "user-39",
+"variant": null,
+"layer_bucket": 5678,
+"variant_bucket": null
+},
+{
+"unit_id": "josé",
+"variant": null,
+"layer_bucket": 9187,
+"variant_bucket": null
+},
+{
+"unit_id": "用户7",
+"variant": "control",
+"layer_bucket": 3011,
+"variant_bucket": 2894
+},
+{
+"unit_id": "a b",
+"variant": "b",
+"layer_bucket": 3018,
+"variant_bucket": 3415
+},
+{
+"unit_id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+"variant": null,
+"layer_bucket": 5687,
+"variant_bucket": null
+}
+]
+}

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A/B test assignment engine</title>
+<meta name="claude:search" content="Interactive demo of how an A/B testing platform assigns users to variants. Type a user ID to see it hashed into a bucket and a variant, ramp traffic across 1,000 users, and run hundreds of simulated experiments to compare a sound hash with a weak one. Black, white and mint. Also known as a bucketing, randomization or experiment assignment demo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0c);--ink:light-dark(#0c0c0c,#f4f4f4);--mint:light-dark(#b8f5d0,#b8f5d0);--line:light-dark(#d9d9d9,#3a3a3a);--soft:light-dark(#595959,#b0b0b0);--bad:light-dark(#c4001d,#ff7a85)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,50px)}h2{font-size:clamp(26px,3vw,36px)}
+p{margin:0;max-width:66ch}.soft{color:var(--soft)}a{color:inherit;text-underline-offset:3px}
+section{padding:clamp(32px,5vw,64px) max(5vw,16px)}section>*{max-width:1240px;margin-inline:auto}
+label{display:block;font-weight:600;font-size:14px}
+input[type=text]{width:100%;height:46px;font:16px Inter,system-ui,sans-serif;padding:0 12px;border:2px solid currentColor;border-radius:0;background:transparent;color:inherit;margin-top:4px}
+input[type=range]{width:100%;height:44px;accent-color:var(--ink);margin:0}
+button{min-height:44px;padding:0 18px;font:600 16px Inter,system-ui,sans-serif;border:2px solid var(--ink);background:transparent;color:inherit;border-radius:0;cursor:pointer}
+button[aria-pressed=true],button.go{background:var(--ink);color:var(--bg)}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid #1d6bff;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#hero{padding:0;max-width:none}#hero>*{max-width:none}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.field{background:#b8f5d0;color:#0c0c0c;padding:clamp(28px,4vw,56px) max(5vw,16px);display:grid;gap:18px;align-content:start}
+.field button{border-color:#0c0c0c}
+#verdict{font-size:clamp(46px,7vw,88px)}
+.path{padding:clamp(28px,4vw,56px) max(4vw,16px);display:grid;gap:26px;align-content:center}
+.step b{display:block;font-size:15px}.mono{font:15px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;color:var(--soft)}
+.mono mark{background:#b8f5d0;color:#0c0c0c}
+.rail{position:relative;height:38px;margin:26px 0 4px;display:flex;border:2px solid var(--ink)}
+.rail div{height:100%;display:flex;align-items:center;padding-left:8px;font-size:13px;font-weight:600;overflow:hidden;white-space:nowrap}
+.rail i{position:absolute;top:-24px;transform:translateX(-50%);font:600 13px Inter,system-ui;white-space:nowrap}
+.rail s{position:absolute;top:-6px;bottom:-6px;width:4px;margin-left:-2px;background:#1d6bff}
+@media(max-width:760px){.split{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="hero"><div class="split">
+<div class="field">
+<h1>How an A/B test decides who sees what</h1>
+<p>No list of users is stored. The same ID always gets the same answer, because the answer is calculated.</p>
+<label>User ID<input type="text" id="uid" value="user-1042" autocomplete="off" spellcheck="false"></label>
+<label>Experiment<input type="text" id="exp" value="checkout_button" autocomplete="off" spellcheck="false"></label>
+<div class="row"><button id="rnd" type="button">Try another user</button></div>
+<div aria-live="polite"><p id="vlabel">This user sees</p><div class="big" id="verdict">–</div></div>
+</div>
+<div class="path">
+<div class="step"><b>First hash: is this user in the test?</b><div class="mono" id="h1x"></div><div class="rail" id="r1"></div></div>
+<div class="step"><b>Second hash: which variant?</b><div class="mono" id="h2x"></div><div class="rail" id="r2"></div></div>
+<p class="soft">SHA-256 turns the text into a long number. The highlighted digits, divided by 10,000, leave a remainder from 0 to 9,999: the user's bucket.</p>
+<div><label for="traffic">Traffic in the test: <span id="tl"></span></label><input type="range" id="traffic" min="5" max="100" step="5" value="60">
+<label for="share">Treatment share: <span id="sl"></span></label><input type="range" id="share" min="10" max="90" step="5" value="50"></div>
+</div></div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:start}
+.stack2{display:grid;gap:18px}#crowd{width:100%;display:block}
+#moved{font-size:clamp(56px,8vw,96px)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}.key span::before{content:"";display:inline-block;width:13px;height:13px;margin-right:6px;vertical-align:-2px;border:2px solid var(--c);background:var(--f)}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section style="border-top:2px solid var(--ink)"><div class="two">
+<div class="stack2">
+<h2>Add traffic without moving anyone</h2>
+<p>Start at 10% of 1,000 users, then ramp up. With two hashes, people already in the test keep their variant. With one shared hash, about half get switched mid-test.</p>
+<div class="row" id="design"><button type="button" data-d="two" aria-pressed="true">Two hashes</button><button type="button" data-d="one" aria-pressed="false">One shared hash</button></div>
+<div class="row" id="ramp"></div>
+<div><div class="big" id="moved">0</div><p id="movedt"></p></div>
+</div>
+<div class="stack2"><canvas id="crowd" role="img" aria-label="1,000 users coloured by variant"></canvas>
+<div class="key"><span style="--c:var(--ink);--f:var(--ink)">Control</span><span style="--c:#2fae6b;--f:#b8f5d0">Treatment</span><span style="--c:var(--line);--f:transparent">Not in the test</span><span style="--c:var(--bad);--f:var(--bad)">Switched variant</span></div></div>
+</div></section>
+
+<style>
+#proof{background:#b8f5d0;color:#0c0c0c;--ink:#0c0c0c;--bg:#b8f5d0;--soft:#24402f;--bad:#c4001d}
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,56px)}
+.cells{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;margin:12px 0}.cells i{aspect-ratio:1;border:1.5px solid #0c0c0c55}
+.cells i.ok{background:#0c0c0c;border-color:#0c0c0c}.cells i.no{background:#c4001d;border-color:#c4001d}
+.checks .big{font-size:clamp(38px,5vw,64px)}
+.cross{display:grid;grid-template-columns:auto repeat(2,minmax(0,1fr));gap:3px;max-width:560px}.cross div{padding:10px;font-weight:600;font-size:14px}
+.cross .n{background:#fff;font:700 clamp(20px,3vw,30px) "Space Grotesk",system-ui;text-align:center}
+@media(max-width:600px){.checks{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="proof"><div class="stack2">
+<h2>A split can look fair and still be broken</h2>
+<p>This runs 200 fake experiments on 5,000 users in your browser. Nothing is being tested, so each check should fail about 1% of the time, by chance.</p>
+<div class="row" id="hash"><button type="button" data-h="sha256" aria-pressed="false">SHA-256</button><button type="button" data-h="fnv_last" aria-pressed="true">Weak hash: FNV-1a, user ID first</button></div>
+<p aria-live="polite" id="status" class="soft"></p>
+<div class="checks">
+<div><b>Is each split 50/50?</b><div class="cells" id="c1"></div><div class="big" id="f1">–</div><p>of 200 experiments fail the sample ratio check</p></div>
+<div><b>Are two experiments independent?</b><div class="cells" id="c2"></div><div class="big" id="f2">–</div><p>of 100 pairs are correlated</p></div>
+</div>
+<div><b>One of those pairs, up close</b><p class="soft">If the two tests are independent, each box holds about 1,250 users.</p></div>
+<div class="cross" id="cross"></div>
+<p id="moral"></p>
+</div></section>
+
+<style>
+.bars{display:grid;gap:14px}.bars div.r{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) 64px;gap:14px;align-items:center}
+.bars .t{height:22px;background:light-dark(#efefef,#262626)}.bars .t i{display:block;height:100%;background:var(--ink);min-width:2px}.bars .bad i{background:var(--bad)}
+.bars small{display:block;font-size:13px;color:var(--soft)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,48px)}.facts .big{font-size:clamp(34px,4vw,52px)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 12px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px}
+@media(max-width:600px){.facts{grid-template-columns:minmax(0,1fr)}.bars div.r{grid-template-columns:minmax(0,1fr) 56px}.bars .t{grid-column:1/-1;grid-row:2}table{font-size:14px}}
+</style>
+<section><div class="stack2" style="gap:28px">
+<h2>The full simulation: only FNV-1a fails</h2>
+<p>Share of neighbouring experiment pairs (exp-0 and exp-1, and so on) flagged as correlated, from 1,000 pairs with 20,000 users each. About 1% is what chance gives.</p>
+<div class="bars" id="bars"></div>
+<div class="facts" id="facts"></div>
+</div></section>
+
+<section style="border-top:2px solid var(--ink)"><div class="stack2">
+<h2>What the vendors use</h2>
+<table><thead><tr><th>Platform</th><th>Hash</th><th>Buckets</th></tr></thead><tbody id="vend"></tbody></table>
+<p>This engine uses SHA-256. It passed every check here, Statsig uses it too, and Databricks SQL has it built in, so an analyst can recompute any assignment in the warehouse. MurmurHash3 is the choice when hashing speed matters more. MD5 is just as good statistically, but security scanners tend to flag it.</p>
+<p class="soft">Research behind the checks: <a href="https://scispace.com/pdf/controlled-experiments-on-the-web-survey-and-practical-guide-n6mrvhks0b.pdf">Kohavi and others, 2009</a>, <a href="https://research.google/pubs/pub36500/">Google's layered experiments, 2010</a>, <a href="https://arxiv.org/abs/2212.08771">Wish's assignment algorithm, 2022</a>. All users and experiments on this page are simulated.</p>
+</div></section>
+
+<script src="engine.js"></script><script src="results.js"></script>
+<script>{
+const A=window.Assign,$=i=>document.getElementById(i),N=1000;
+const users=Array.from({length:N},(_,i)=>"user-"+String(i).padStart(4,"0"));
+const fmt=n=>n.toLocaleString("en-US");
+// one user
+function hx(el,text){el.textContent="";const h=A.sha256Hex(text);const m=document.createElement("mark");m.textContent=h.slice(0,15);el.append(text+" → ",m,h.slice(15,28)+"…")}
+function rail(el,parts,b){el.innerHTML=parts.map(([n,w,bg,c])=>`<div style="width:${w/100}%;background:${bg};color:${c}">${w>=1500?n:""}</div>`).join("")+`<s style="left:${b/100}%"></s><i style="left:${Math.min(88,Math.max(12,b/100))}%">bucket ${fmt(b)}</i>`}
+function one(){
+ const id=$("uid").value||" ",key=$("exp").value.replaceAll(":","")||"test",t=+$("traffic").value*100,s=+$("share").value*100;
+ $("tl").textContent=t/100+"%";$("sl").textContent=s/100+"%";
+ const e={key,layer:"checkout",slots:[[0,t]],variants:{Control:1e4-s,Treatment:s}},d=A.assign(e,id);
+ const vb=A.bucket("exp."+key,id);
+ hx($("h1x"),"layer.checkout:"+id);hx($("h2x"),"exp."+key+":"+id);
+ rail($("r1"),[["In the test",t,"var(--ink)","var(--bg)"],["Not in the test",1e4-t,"transparent","inherit"]],d.layerBucket);
+ rail($("r2"),[["Control",1e4-s,"var(--ink)","var(--bg)"],["Treatment",s,"#b8f5d0","#0c0c0c"]],vb);
+ $("r2").style.opacity=d.variant?1:.35;
+ $("vlabel").textContent=d.variant?"This user sees":"Not in the test, so this user sees";$("verdict").textContent=d.variant||"Default";
+}
+for(const i of["uid","exp","traffic","share"])$(i).addEventListener("input",one);
+$("rnd").addEventListener("click",()=>{$("uid").value="user-"+Math.floor(Math.random()*9000+1000);one()});
+one();
+// ramp
+const lb=users.map(u=>A.bucket("layer.demo",u)),vb=users.map(u=>A.bucket("exp.demo",u));
+let design="two",pct=10,seen={};
+const variant=(i,p)=>design==="two"?(lb[i]<p*100?+(vb[i]>=5000):null):(vb[i]<p*100?+(vb[i]>=p*50):null);
+const press=(box,b)=>box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+$("ramp").innerHTML=[10,25,50,100].map(p=>`<button type="button" data-p="${p}" aria-pressed="${p===10}">${p}%</button>`).join("");
+function crowd(){
+ const c=$("crowd"),w=c.clientWidth,cols=40,g=w/cols,dpr=devicePixelRatio||1;c.width=w*dpr;c.height=g*25*dpr;c.style.height=g*25+"px";
+ const x=c.getContext("2d");x.scale(dpr,dpr);const cs=getComputedStyle(document.body),pr=document.createElement("i");document.body.append(pr);
+ const col=v=>{pr.style.color=v;return getComputedStyle(pr).color};const ink=cs.color,line=col("var(--line)"),bad=col("var(--bad)");
+ let moved=0,inn=0;
+ for(let i=0;i<N;i++){const v=variant(i,pct),sw=v!==null&&i in seen&&seen[i]!==v;if(sw)moved++;if(v!==null)inn++;
+  const X=(i%cols)*g+g*.12,Y=Math.floor(i/cols)*g+g*.12,S=g*.76;
+  if(v===null){x.strokeStyle=line;x.lineWidth=1;x.strokeRect(X+.5,Y+.5,S-1,S-1)}
+  else{x.fillStyle=sw?bad:v?"#b8f5d0":ink;x.fillRect(X,Y,S,S);if(v&&!sw){x.strokeStyle="#2fae6b";x.lineWidth=1.5;x.strokeRect(X+.75,Y+.75,S-1.5,S-1.5)}}}
+ pr.remove();$("moved").textContent=moved;$("moved").style.color=moved?"var(--bad)":"";
+ $("movedt").textContent=`of the first ${Object.keys(seen).length} users switched variant. ${fmt(inn)} are in the test now.`;
+}
+function start(){seen={};for(let i=0;i<N;i++){const v=variant(i,10);if(v!==null)seen[i]=v}crowd()}
+$("design").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;design=b.dataset.d;press($("design"),b);start()});
+$("ramp").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;pct=+b.dataset.p;press($("ramp"),b);crowd()});
+pct=50;press($("ramp"),$("ramp").children[2]);start();
+const ro=new ResizeObserver(crowd);ro.observe($("crowd").parentElement);
+const mo=new MutationObserver(crowd);mo.observe(document.documentElement,{attributes:true});
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",crowd);
+// proof
+const M=5000,ids=Array.from({length:M},(_,i)=>"user-"+String(i).padStart(7,"0"));let run=0;
+$("c1").innerHTML="<i></i>".repeat(200);$("c2").innerHTML="<i></i>".repeat(100);
+function proof(h){
+ const me=++run;let i=0,prev=null,f1=0,f2=0,shown=false;
+ for(const c of document.querySelectorAll(".cells i"))c.className="";
+ $("f1").textContent=$("f2").textContent="–";$("moral").textContent="";
+ (function tick(){if(me!==run)return;const t0=performance.now();
+  while(i<200&&performance.now()-t0<40){
+   const a=ids.map(u=>+(A.bucket("exp-"+i,u,h)>=5000)),n=a.reduce((x,y)=>x+y,0);
+   const bad=A.srm(n,M-n)<.01;f1+=bad;$("c1").children[i].className=bad?"no":"ok";
+   if(i%2){const t=[[0,0],[0,0]];for(let k=0;k<M;k++)t[prev[k]][a[k]]++;const b=A.indep(t)<.01;f2+=b;$("c2").children[(i-1)/2].className=b?"no":"ok";
+    if(!shown){shown=true;$("cross").innerHTML=`<div></div><div>Test 2 control</div><div>Test 2 treatment</div><div>Test 1 control</div><div class="n">${fmt(t[0][0])}</div><div class="n">${fmt(t[0][1])}</div><div>Test 1 treatment</div><div class="n">${fmt(t[1][0])}</div><div class="n">${fmt(t[1][1])}</div>`}}
+   prev=a;i++}
+  $("status").textContent=i<200?`Running experiment ${i} of 200`:`Done: ${fmt(200*M)} assignments`;
+  $("f1").textContent=f1;$("f2").textContent=f2;
+  if(i<200)setTimeout(tick);else $("moral").textContent=h==="sha256"?"Both checks come out near the 1% that chance gives. Running tests side by side is safe.":"Every split looks fine, so the usual check raises no alarm. But knowing a user's variant in one test tells you about the next, so one test's effect leaks into the other's result.";
+ })();
+}
+$("hash").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;press($("hash"),b);proof(b.dataset.h)});
+proof("fnv_last");
+// results
+const R=window.RESULTS,names=[["sha256","SHA-256","used here"],["sha512","SHA-512",""],["md5","MD5",""],["murmur3","MurmurHash3",""],["fnv1a_salt_first","FNV-1a","experiment first"],["fnv1a_salt_last","FNV-1a","user ID first"]];
+$("bars").innerHTML=names.map(([k,n,s])=>{const p=R.hashes[k].pairs.rate*100;return`<div class="r"><span><b>${n}</b><small>${s}</small></span><span class="t ${p>3?"bad":""}"><i style="width:${p}%"></i></span><b>${p.toFixed(1)}%</b></div>`}).join("");
+const pc=x=>Math.round(x*100)+"%",S=R.salt_reuse;
+$("facts").innerHTML=[[pc(S.reused_salt.false_positive_rate),`false alarms when a second test reuses the first one's salt and the first left a small lasting effect. With a fresh salt: ${(S.fresh_salt.false_positive_rate*100).toFixed(1)}%, against a 5% target.`],[pc(R.ramp.one_hash.switched/R.ramp.one_hash.enrolled),"of enrolled users switched when a single-hash design ramped from 10% to 50%. With two hashes: none."],[R.sha256_five_way_1m_users.failed+" of "+R.sha256_five_way_1m_users.runs,"SHA-256 runs failed at the 1% level when five tests ran together on one million users, the setting where a 2009 study saw a problem."]].map(([a,b])=>`<div><div class="big">${a}</div><p>${b}</p></div>`).join("");
+$("vend").innerHTML=[["Optimizely","MurmurHash","10,000","https://docs.developers.optimizely.com/experimentation/v4.0.0-full-stack/docs/how-bucketing-works"],["Statsig","SHA-256","10,000 (1,000 for layers)","https://docs.statsig.com/sdks/how-evaluation-works"],["LaunchDarkly","SHA-1, in the Ruby SDK source","100,000","https://launchdarkly.com/docs/home/experimentation/traffic-assignment"],["Amplitude","MurmurHash3","100 for enrollment","https://amplitude.com/docs/api/content/feature-experiment/under-the-hood/experiment-randomization"],["GrowthBook","FNV-1a applied twice (version 2)","10,000","https://docs.growthbook.io/lib/build-your-own"]].map(([a,b,c,u])=>`<tr><td><a href="${u}">${a}</a></td><td>${b}</td><td>${c}</td></tr>`).join("");
+}</script>
+</body></html>
