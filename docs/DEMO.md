@@ -1,4 +1,4 @@
-# Demo script (about 4 minutes)
+# Demo script (about 6 minutes)
 
 Open `demo/index.html` in a browser.
 
@@ -10,7 +10,10 @@ Open `demo/index.html` in a browser.
 3. **The trap (90 s).** The weak hash is already loaded. Every split passes the sample ratio check, so a
    dashboard would look healthy. But every pair of experiments is correlated. Switch to SHA-256 and both
    checks fall to about chance.
-4. **Evidence (45 s).** Scroll to the full simulation, then to what the vendors use and why this engine
+4. **Plan to decision (90 s).** Run the paywall test a few times: it usually says ship, and sometimes misses,
+   which is what 80% power means. Log users on assignment instead: the difference shrinks, because most of them
+   never saw the paywall. Then break the logging: the engine refuses to give a result.
+5. **Evidence (45 s).** Scroll to the full simulation, then to what the vendors use and why this engine
    uses SHA-256.
 
 ## Questions to expect

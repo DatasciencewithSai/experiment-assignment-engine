@@ -36,14 +36,25 @@ def test_cli(capsys):
     assert json.loads(capsys.readouterr().out)["reason"] in ("assigned", "holdout")
 
 
-def test_api(monkeypatch):
+def test_api(monkeypatch, tmp_path):
     monkeypatch.setenv("ASSIGN_CONFIG", CONFIG)
+    monkeypatch.setenv("ASSIGN_DB", str(tmp_path / "e.db"))
     from fastapi.testclient import TestClient
 
-    from assignment.api import app
+    from assignment.api import app, exposures
 
     client = TestClient(app)
     body = {"experiment": "search_ranking", "unit_id": "user-1", "attributes": {"country": "FR"}}
     assert client.post("/assign", json=body).json()["reason"] == "not_targeted"
     assert client.post("/assign", json={**body, "experiment": "x"}).status_code == 404
     assert client.post("/assign", json={**body, "unit_id": ""}).status_code == 422
+
+    users = [f"user-{i}" for i in range(30)]
+    replies = [
+        client.post("/expose", json={"experiment": "checkout_button", "unit_id": u}).json()
+        for u in users
+    ]
+    assert all(r["logged"] == (r["variant"] is not None) for r in replies)
+    assert len(exposures.read("checkout_button").first) == sum(r["logged"] for r in replies) > 0
+    client.post("/assign", json={"experiment": "checkout_copy", "unit_id": "user-1"})
+    assert exposures.read("checkout_copy").first == {}

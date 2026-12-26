@@ -6,7 +6,7 @@ import test from "node:test";
 import "../demo/engine.js";
 
 const read = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url)));
-const { sha256Hex, bucket, assign, srm, indep } = globalThis.Assign;
+const { sha256Hex, bucket, assign, srm, indep, sampleSize, readout } = globalThis.Assign;
 
 test("sha256 matches node crypto, across block boundaries", () => {
   for (let n = 0; n < 200; n++) {
@@ -30,4 +30,12 @@ test("full decisions match the Python engine", () => {
 test("p-values match scipy", () => {
   assert.ok(Math.abs(srm(5100, 4900) - 0.04550026) < 1e-6);
   assert.ok(Math.abs(indep([[260, 240], [230, 270]]) - 0.0577296) < 1e-6);
+});
+test("readouts and sample size match the Python analysis", () => {
+  assert.equal(sampleSize(0.1, 0.15), 6693);
+  for (const v of read("readouts.json")) {
+    const r = readout(v);
+    assert.equal(r.decision, v.decision);
+    for (const k of ["p", "low", "high"]) assert.ok(Math.abs(r[k] - v[k]) < 1e-6, k);
+  }
 });
