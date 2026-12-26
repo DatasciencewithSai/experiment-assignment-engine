@@ -40,7 +40,8 @@ class Experiment:
     slots: list[list[int]] = field(default_factory=list)  # [start, end) ranges in the layer
     targeting: list[dict[str, Any]] = field(default_factory=list)
     overrides: dict[str, str] = field(default_factory=dict)  # unit id -> variant, for QA
-    status: str = "draft"  # draft | running | stopped
+    status: str = "draft"  # draft | running | stopped | launched
+    winner: str | None = None  # the variant everyone gets once launched
 
     def __post_init__(self) -> None:
         self.salt = self.salt or f"exp.{self.key}"
@@ -55,8 +56,12 @@ class Experiment:
             raise ValueError("variant weights must be positive whole numbers of buckets")
         if sum(self.variants.values()) != BUCKETS:
             raise ValueError(f"variant weights must add up to {BUCKETS}")
-        if self.status not in ("draft", "running", "stopped"):
+        if self.status not in ("draft", "running", "stopped", "launched"):
             raise ValueError(f"unknown status {self.status!r}")
+        if (self.status == "launched") != (self.winner is not None):
+            raise ValueError("a launched experiment needs a winner, and only a launched one has it")
+        if self.winner is not None and self.winner not in self.variants:
+            raise ValueError(f"unknown winner {self.winner!r}")
         for rule in self.targeting:
             if set(rule) != {"attribute", "op", "value"} or rule["op"] not in OPS:
                 raise ValueError(f"bad targeting rule {rule!r}")
@@ -78,7 +83,7 @@ class Decision:
     experiment: str
     unit_id: str
     variant: str | None  # None means: show the default experience
-    reason: str  # assigned | override | not_running | not_targeted | holdout | not_in_traffic
+    reason: str  # assigned | override | launched | not_running | not_targeted | ...
     layer_bucket: int | None = None
     variant_bucket: int | None = None
 
@@ -127,7 +132,7 @@ class Engine:
     def ramp(self, key: str, buckets: int) -> Experiment:
         """Start an experiment, or give it more of its layer. Existing users are never moved."""
         exp = self.experiments[key]
-        if exp.status == "stopped":
+        if exp.status in ("stopped", "launched"):
             raise ValueError(
                 "a stopped experiment cannot restart; create a new one with a new salt"
             )
@@ -150,15 +155,28 @@ class Engine:
         """Stop an experiment and free its traffic for the next one in the layer."""
         self.experiments[key].status = "stopped"
 
+    def launch(self, key: str, winner: str) -> None:
+        """End a running experiment and give the winner to everyone it targets."""
+        exp = self.experiments[key]
+        if exp.status != "running":
+            raise ValueError("only a running experiment can launch a winner")
+        if winner not in exp.variants:
+            raise ValueError(f"unknown variant {winner!r}")
+        exp.status, exp.winner = "launched", winner
+
+    def free(self, layer: str) -> int:
+        """Buckets of a layer that no running experiment uses."""
+        return BUCKETS - len(self._used(layer))
+
     # ----------------------------------------------------------------------- decisions
     def assign(self, key: str, unit_id: str, attributes: dict[str, Any] | None = None) -> Decision:
         exp = self.experiments[key]
         attributes = attributes or {}
         if not isinstance(unit_id, str) or not unit_id:
             raise ValueError("unit_id must be a non-empty string")
-        if exp.status != "running":
+        if exp.status not in ("running", "launched"):
             return Decision(key, unit_id, None, "not_running")
-        if unit_id in exp.overrides:
+        if exp.status == "running" and unit_id in exp.overrides:
             return Decision(key, unit_id, exp.overrides[unit_id], "override")
         for rule in exp.targeting:
             value = attributes.get(rule["attribute"])
@@ -166,6 +184,8 @@ class Engine:
                 return Decision(key, unit_id, None, "not_targeted")
         if self.holdout and bucket(self.holdout_salt, unit_id) < self.holdout:
             return Decision(key, unit_id, None, "holdout")
+        if exp.status == "launched":
+            return Decision(key, unit_id, exp.winner, "launched")
         layer_bucket = bucket(f"layer.{exp.layer}", unit_id)
         if not any(start <= layer_bucket < end for start, end in exp.slots):
             return Decision(key, unit_id, None, "not_in_traffic", layer_bucket)

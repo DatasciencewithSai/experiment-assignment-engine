@@ -1,20 +1,20 @@
-# Demo script (about 6 minutes)
+# Demo script (about 7 minutes)
 
-Open `demo/index.html` in a browser.
+Open `demo/index.html` in a browser. Keep the whole `demo` folder together.
 
-1. **One user (45 s).** Type your own name as the user id. Point to the two hashes and the verdict. Reload
-   and type it again: same answer, and nothing was stored. Change the experiment name: the second bucket
-   moves, because each experiment has its own salt.
-2. **Ramp (60 s).** Go from 10% to 50% to 100% with *Two hashes*: zero users switch. Now pick *One shared
-   hash* and ramp again. The red squares are people who saw one version and then the other.
-3. **The trap (90 s).** The weak hash is already loaded. Every split passes the sample ratio check, so a
-   dashboard would look healthy. But every pair of experiments is correlated. Switch to SHA-256 and both
-   checks fall to about chance.
-4. **Plan to decision (90 s).** Run the paywall test a few times: it usually says ship, and sometimes misses,
-   which is what 80% power means. Log users on assignment instead: the difference shrinks, because most of them
-   never saw the paywall. Then break the logging: the engine refuses to give a result.
-5. **Evidence (45 s).** Scroll to the full simulation, then to what the vendors use and why this engine
-   uses SHA-256.
+1. **A real winner (60 s).** Press it and watch the rollout climb from 5% to 100%. Each step up needs a healthy
+   split and no rise in errors. The platform ships B, and the page confirms that was right, because you set
+   the truth.
+2. **Bad launch (60 s).** Purchases go up, but errors triple. The guardrail rolls it back at 5% of traffic.
+3. **The peeking trap (90 s).** The variant does nothing. The ordinary test, checked daily, dips under the line
+   and calls a winner. mSPRT never does. Then show the bars below: how often that happens over many runs.
+4. **Big win, stop early (45 s).** mSPRT ships days before the planned size. Then be fair about the cost: it
+   finds fewer small lifts in the same time.
+5. **Three variants (45 s).** One winner, one dud, one loser. Compare the corrected and uncorrected bars.
+6. **Under the hood (90 s).** Scroll down: one user hashed into a variant, traffic growing without moving
+   anyone, and the weak hash that passes the usual check.
+
+Then let them set their own test and press *Same setup, new users* a few times.
 
 ## Questions to expect
 
@@ -25,3 +25,5 @@ Open `demo/index.html` in a browser.
 - **What if I change 50/50 to 80/20 mid-test?** Some users would switch. Start a new experiment instead.
 - **Does a fair splitter mean no sample ratio problems?** No. They often come from logging, redirects or
   bots after assignment. Keep checking every test.
+- **Why does mSPRT miss more small lifts?** It pays for the freedom to look any day. Use it when stopping early
+  matters, such as catching harm. Use the planned size when you can wait.

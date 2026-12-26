@@ -97,5 +97,5 @@
       : p >= 0.05 ? "inconclusive" : diff > 0 ? "ship" : "don't ship";
     return { rates: [a, b], diff, low: diff - half, high: diff + half, p, srmP, decision };
   }
-  root.Assign = { sha256Hex, fnv1a, bucket, assign, srm, indep, chi1, sampleSize, readout };
+  root.Assign = { words: sha256Words, sha256Hex, fnv1a, bucket, assign, srm, indep, chi1, sampleSize, readout };
 })(typeof window === "undefined" ? globalThis : window);

@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A/B test assignment engine</title>
-<meta name="claude:search" content="Interactive demo of how an A/B testing platform assigns users to variants. Type a user ID to see it hashed into a bucket and a variant, ramp traffic across 1,000 users, run hundreds of simulated experiments to compare a sound hash with a weak one, and take one simulated test from plan to ship decision. Black, white and mint. Also known as a bucketing, randomization or experiment assignment demo.">
+<meta name="claude:search" content="Interactive A/B testing sandbox with simulated users. Set a true lift, up to three treatments and a phased rollout, then watch the test run, roll back or ship, and compare mSPRT, CUPED, Bayesian and planned-size results with the truth. Lower sections show how users are hashed into variants. Black, white and mint. Also known as an experimentation platform or A/B test simulator.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0c);--ink:light-dark(#0c0c0c,#f4f4f4);--mint:light-dark(#b8f5d0,#b8f5d0);--line:light-dark(#d9d9d9,#3a3a3a);--soft:light-dark(#595959,#b0b0b0);--bad:light-dark(#c4001d,#ff7a85)}
@@ -24,6 +24,56 @@ button[aria-pressed=true],button.go{background:var(--ink);color:var(--bg)}button
 </style></head><body>
 
 <style>
+#sand{padding:0}#sand>*{max-width:none}
+.lab{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr)}
+.set{background:#b8f5d0;color:#0c0c0c;--ink:#0c0c0c;--bg:#b8f5d0;--soft:#24402f;padding:clamp(24px,3vw,44px) clamp(16px,2.6vw,40px) clamp(24px,3vw,44px) max(3vw,16px);display:grid;gap:20px;align-content:start}
+.out{padding:clamp(24px,3vw,44px) max(3vw,16px);display:grid;gap:24px;align-content:start}
+.set h1{font-size:clamp(32px,3.6vw,46px)}.set .row{gap:8px}.set button{padding:0 13px;font-size:15px}
+.set fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}.set legend{font-weight:600;padding:0 0 6px}
+.arm{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:end}.arm b{line-height:44px}
+.set input[type=number],.set select{width:100%;height:44px;font:16px Inter,system-ui,sans-serif;padding:0 8px;border:2px solid #0c0c0c;border-radius:0;background:#fff;color:#0c0c0c}
+.set label{font-size:13px}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end}
+.set .arm button{padding:0;width:44px}
+#sres{font-size:clamp(40px,5.4vw,76px)}
+.stg{display:flex;gap:3px;height:44px}.stg div{background:light-dark(#efefef,#262626);position:relative;overflow:hidden;font-size:13px;font-weight:600}.stg i{position:absolute;inset:0;right:auto;background:#b8f5d0}.stg span{position:relative;color:var(--ink);display:block;padding:11px 8px;white-space:nowrap}.stg .on span{color:#0c0c0c}
+.stg.bad i{background:var(--bad)}.stg.bad .on span{color:var(--bg)}
+#pv{width:100%;height:290px;display:block}#pv text{font:13px Inter,system-ui,sans-serif;fill:var(--ink)}
+.half{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(20px,3vw,40px)}
+.lay{display:flex;height:30px;border:2px solid var(--ink);margin:4px 0 12px}.lay i{display:block;font:600 13px/26px Inter,system-ui;padding-left:6px;overflow:hidden;white-space:nowrap}
+#hist{margin:0;padding:0;list-style:none;font-size:15px}#hist li{display:grid;grid-template-columns:58px minmax(0,1fr);padding:7px 0;border-bottom:1px solid var(--line)}
+#sand table{font-size:15px}#sand td,#sand th{padding:9px 10px 9px 0}td.good{font-weight:600}td.wrong{color:var(--bad);font-weight:600}
+@media(max-width:900px){.lab,.half{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}#sand .stack td{display:flow-root;border:0;padding:3px 0 3px 8em}.stack td::before{content:attr(data-l);float:left;width:7.5em;margin-left:-8em;color:var(--soft);font-weight:400}}
+</style>
+<section id="sand"><div class="lab">
+<div class="set">
+<h1>Experimentation sandbox</h1>
+<p>Set the truth, run the test on simulated users, and see whether the platform finds it.</p>
+<fieldset><legend>Start from an example</legend><div class="row" id="pre"></div><p style="font-size:14px">Each example uses a fixed set of users, picked to show its point clearly.</p></fieldset>
+<fieldset><legend>True effect of each variant</legend><div id="arms" class="stack2" style="gap:10px"></div><div class="row"><button type="button" id="addarm">Add a variant</button></div></fieldset>
+<div class="pair"><label for="s-base">Purchase rate today, %<input type="number" id="s-base" min="1" max="15" step="1" value="10"></label><label for="s-mde">Smallest lift to detect, %<input type="number" id="s-mde" min="5" max="50" step="1" value="10"></label>
+<label for="s-users">Visitors a day<input type="number" id="s-users" min="500" max="20000" step="500" value="4000"></label><label for="s-lost">Treatment logs lost, %<input type="number" id="s-lost" min="0" max="50" step="1" value="0"></label></div>
+<label for="s-roll">Rollout<select id="s-roll"><option value="phased">Phased: 5%, 25%, 50%, 100%</option><option value="careful">Careful: 1%, 5%, 20%, 50%, 100%</option><option value="all">All at once</option></select></label>
+<label for="s-layer">Layer<select id="s-layer"><option value="paywall">Paywall: empty</option><option value="checkout">Checkout: 40% used by another test</option></select></label>
+<label for="s-by">Make the call<select id="s-by"><option value="planned">At the planned size</option><option value="msprt">As soon as mSPRT is sure</option></select></label>
+<div class="row"><button type="button" class="go" id="s-run">Run the test</button><button type="button" id="s-new">Same setup, new users</button></div>
+<p id="s-err" role="alert" style="font-weight:600"></p>
+</div>
+<div class="out">
+<div aria-live="polite"><p id="sday">&nbsp;</p><div class="big" id="sres">Ready</div><p id="swhy"></p></div>
+<div><b>Rollout</b><div class="stg" id="stg" style="margin-top:6px"></div></div>
+<div><div class="row" style="align-items:center;justify-content:space-between"><b>Is there a difference in purchases? P-value by day</b><div class="row" id="pick"></div></div><div class="key" style="margin:6px 0"><span style="--c:var(--bad);--f:var(--bad)">Ordinary test</span><span style="--c:var(--ink);--f:var(--ink)">mSPRT</span><span style="--c:#2fae6b;--f:#b8f5d0">Counts as a difference</span><span style="--c:#1d6bff;--f:#1d6bff">Decision day</span></div><svg id="pv" role="img" aria-label="Daily p-values from an ordinary test and from mSPRT"></svg></div>
+<div class="half"><div class="stack2" style="align-content:start"><table class="stack" id="res"></table><div id="lays"></div></div><div><b>What the platform did</b><ul id="hist"></ul></div></div>
+</div></div>
+<div style="padding:clamp(28px,4vw,56px) max(5vw,16px);border-top:2px solid var(--ink)"><div class="stack2" style="max-width:1240px;margin-inline:auto">
+<h2>Five ways to read the same data</h2>
+<table class="stack" id="meth"></table><p class="soft" id="mnote"></p>
+<h2 style="margin-top:20px">One run can be lucky, so here are <span id="rn"></span></h2>
+<p>How often each method claims a difference when there is none. The target is 5%.</p>
+<div class="bars" id="rb"></div><div class="facts" id="rf"></div>
+</div></div></section>
+
+<style>
 #hero{padding:0;max-width:none}#hero>*{max-width:none}
 .split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
 .field{background:#b8f5d0;color:#0c0c0c;padding:clamp(28px,4vw,56px) max(5vw,16px);display:grid;gap:18px;align-content:start}
@@ -38,9 +88,9 @@ button[aria-pressed=true],button.go{background:var(--ink);color:var(--bg)}button
 .rail s{position:absolute;top:-6px;bottom:-6px;width:4px;margin-left:-2px;background:#1d6bff}
 @media(max-width:760px){.split{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section id="hero"><div class="split">
+<section id="hero" style="border-top:2px solid var(--ink)"><div class="split">
 <div class="field">
-<h1>How an A/B test decides who sees what</h1>
+<h2>How the platform decides who sees what</h2>
 <p>No list of users is stored. The same ID always gets the same answer, because the answer is calculated.</p>
 <label>User ID<input type="text" id="uid" value="user-1042" autocomplete="off" spellcheck="false"></label>
 <label>Experiment<input type="text" id="exp" value="checkout_button" autocomplete="off" spellcheck="false"></label>
@@ -106,7 +156,7 @@ button[aria-pressed=true],button.go{background:var(--ink);color:var(--bg)}button
 </style>
 <section id="flow"><div class="two">
 <div class="stack2">
-<h2>Run one test from plan to decision</h2>
+<h2>Log people when they reach the change</h2>
 <p>A new paywall is tested. Only 40% of users ever reach it, and 10% of those buy today. The plan is sized to find a 15% lift.</p>
 <div class="seg"><b>True effect of the new paywall</b><div class="row" id="lift"><button type="button" data-v="0" aria-pressed="false">None</button><button type="button" data-v="0.15" aria-pressed="true">15% better</button><button type="button" data-v="-0.15" aria-pressed="false">15% worse</button></div></div>
 <div class="seg"><b>When is a user logged?</b><div class="row" id="logat"><button type="button" data-v="exposure" aria-pressed="true">On reaching the paywall</button><button type="button" data-v="assignment" aria-pressed="false">On being assigned</button></div></div>
@@ -140,7 +190,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 12p
 <p class="soft">Research behind the checks: <a href="https://scispace.com/pdf/controlled-experiments-on-the-web-survey-and-practical-guide-n6mrvhks0b.pdf">Kohavi and others, 2009</a>, <a href="https://research.google/pubs/pub36500/">Google's layered experiments, 2010</a>, <a href="https://arxiv.org/abs/2212.08771">Wish's assignment algorithm, 2022</a>. All users and experiments on this page are simulated.</p>
 </div></section>
 
-<script src="engine.js"></script><script src="results.js"></script><script src="end_to_end.js"></script>
+<script src="engine.js"></script><script src="results.js"></script><script src="end_to_end.js"></script><script src="sandbox.js"></script><script src="sandbox_results.js"></script><script src="sandbox-ui.js"></script>
 <script>{
 const A=window.Assign,$=i=>document.getElementById(i),N=1000;
 const users=Array.from({length:N},(_,i)=>"user-"+String(i).padStart(4,"0"));

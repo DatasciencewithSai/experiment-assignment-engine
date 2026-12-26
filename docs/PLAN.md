@@ -32,6 +32,17 @@ be trusted, and what breaks when it is done badly.
 | Sample ratio check at any time | Broken logging should stop a test early |
 | Several treatments share the error rate | More arms would otherwise mean more false alarms |
 
+## How a test is run
+
+| Decision | Why |
+|---|---|
+| Registry with an audit trail | Anyone can see who changed what, and when |
+| Phased rollout keeps the split equal at every stage | Only the share of traffic grows, so stages can be pooled safely |
+| Move up only after enough days with healthy checks | A bad change reaches few people |
+| Harm checked daily with mSPRT | An ordinary test checked daily would roll back good changes too often |
+| Harm or a broken split rolls back automatically | Everyone gets the default; the test can't restart |
+| One to three treatments, with a stricter level | More arms would otherwise mean more false alarms |
+
 ## Status
 
 - [x] Hash functions, with the choice explained in [HASHING.md](HASHING.md)
@@ -39,6 +50,8 @@ be trusted, and what breaks when it is done badly.
 - [x] Command line and small HTTP service
 - [x] Exposure log: first exposure per user; drops QA overrides and anyone who saw two variants
 - [x] Analysis: exposures and outcomes into the `abtest` scorecard, with one decision
+- [x] Control plane: registry, layers, phased rollout, automatic rollback, launch, audit trail
+- [x] Sandbox: simulated users with a chosen true effect, and five analysis methods on the same data
 - [x] Simulations: fair split, independence, ramp stability, salt reuse, full pipeline against a known truth
 - [x] Interactive demo, with a script in [DEMO.md](DEMO.md)
 
@@ -46,12 +59,16 @@ be trusted, and what breaks when it is done badly.
 
 1. **Host the service** as a Databricks App beside the sample size calculator, with exposures in a Delta
    table instead of SQLite.
-2. **Early reads.** Use the always-valid test in `abtest.sequential`, so a test can stop early safely.
-3. **Later:** sticky storage for changing weights mid-test, assignment by household or account,
+2. **mSPRT on real data.** `analysis.py` still waits for the planned size; the sandbox shows how the
+   always-valid test would let it stop early.
+3. **More metrics in the sandbox:** revenue per user, delayed outcomes, returning visitors, weekly patterns.
+4. **Later:** sticky storage for changing weights mid-test, assignment by household or account,
    balanced (stratified) splits for small samples.
 
 ## Not covered
 
 - Someone who appears under two ids (logged out, then logged in) can see two variants. Choose the id
   carefully; hashing cannot fix this.
-- The HTTP service has no login or rate limits and reads its config once at startup. It is for demos.
+- The HTTP service has no login or rate limits. It is for demos. Run one process only: two would not see
+  each other's registry changes.
+- In the sandbox each user visits once and the outcome is known the same day. Real tests are messier.

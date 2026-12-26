@@ -45,14 +45,14 @@ class ExposureLog:
             )
 
     def log(self, decision: Decision, ts: float) -> bool:
-        """Record that the user saw the variant. Users outside the test are not logged."""
+        """Record that the user saw the variant. Only users in a running test are logged."""
         return self.log_many([(decision, ts)]) == 1
 
     def log_many(self, items: list[tuple[Decision, float]]) -> int:
         rows = [
             (d.experiment, d.unit_id, d.variant, d.reason, float(ts))
             for d, ts in items
-            if d.variant is not None
+            if d.variant is not None and d.reason != "launched"
         ]
         with self._lock, self._db:
             self._db.executemany("insert into exposures values (?, ?, ?, ?, ?)", rows)

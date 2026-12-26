@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import "../demo/engine.js";
+import "../demo/sandbox.js";
 
 const read = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url)));
 const { sha256Hex, bucket, assign, srm, indep, sampleSize, readout } = globalThis.Assign;
@@ -37,5 +38,32 @@ test("readouts and sample size match the Python analysis", () => {
     const r = readout(v);
     assert.equal(r.decision, v.decision);
     for (const k of ["p", "low", "high"]) assert.ok(Math.abs(r[k] - v[k]) < 1e-6, k);
+  }
+});
+test("sandbox runs match Python day by day", () => {
+  const close = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a} vs ${b}`);
+  for (const { scenario, run } of read("sandbox_runs.json")) {
+    const got = globalThis.Sandbox.simulate(scenario);
+    assert.equal(got.planned_per_arm, run.planned_per_arm);
+    assert.deepEqual(got.decision, run.decision);
+    assert.deepEqual(got.history, run.history);
+    assert.equal(got.days.length, run.days.length);
+    run.days.forEach((d, i) => {
+      for (const f of ["day", "share", "users", "buyers", "errors"]) assert.deepEqual(got.days[i][f], d[f], f);
+      close(got.days[i].srm_p, d.srm_p, 1e-6, "srm");
+      for (const f of ["p", "always_valid_p", "harm_p"])
+        d[f].forEach((v, j) => close(got.days[i][f][j], v, 1e-6, f));
+    });
+    run.methods.forEach((m, i) => {
+      for (const f of ["planned", "peek", "msprt", "cuped", "bayes"]) {
+        const g = got.methods[i][f];
+        assert.equal(g?.call, m[f]?.call, f);
+        assert.equal(g?.day, m[f]?.day, f);
+      }
+      if (!m.cuped) return;
+      close(got.methods[i].cuped.p, m.cuped.p, 1e-4, "cuped p");
+      close(got.methods[i].cuped.variance_reduction, m.cuped.variance_reduction, 1e-9, "reduction");
+      close(got.methods[i].bayes.chance_better, m.bayes.chance_better, 0.005, "chance");
+    });
   }
 });
