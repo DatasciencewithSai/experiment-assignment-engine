@@ -10,7 +10,7 @@ from assignment.sandbox import Arm, Scenario, binomial8, main, simulate
 
 
 def same(got, want):
-    """Counts, days and verdicts must be identical. Decimals may differ in the last digits by CPU."""
+    """Counts, days and verdicts must be identical. Last decimals may differ by CPU."""
     if isinstance(want, dict):
         assert got.keys() == want.keys()
         for k in want:
