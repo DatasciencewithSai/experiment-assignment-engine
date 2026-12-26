@@ -17,7 +17,7 @@ reads the result. Statistical methods live in `experimentation_ab_testing`; test
   don't import it from `__init__.py`. Don't write statistics here: add them to `abtest`. It is pinned to a
   commit in `pyproject.toml`.
 - `demo/engine.js` mirrors the Python engine and readout, and `demo/sandbox.js` mirrors `sandbox.py`. Change
-  both together. `tests/sandbox_runs.json` holds runs both must reproduce exactly.
+  both together. `tests/sandbox_runs.json` holds runs both must reproduce.
 - All sandbox randomness comes from SHA-256 of the seed and user id. Don't add a random number generator.
 - Weights and traffic are whole buckets out of 10,000, never floats.
 - Numbers in the docs and the demo come from the JSON files in `sims/`. Don't type in new ones by hand.

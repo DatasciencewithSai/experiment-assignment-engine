@@ -9,6 +9,22 @@ from assignment.analysis import MetricSpec, analyze
 from assignment.sandbox import Arm, Scenario, binomial8, main, simulate
 
 
+def same(got, want):
+    """Counts, days and verdicts must be identical. Decimals may differ in the last digits by CPU."""
+    if isinstance(want, dict):
+        assert got.keys() == want.keys()
+        for k in want:
+            same(got[k], want[k])
+    elif isinstance(want, list):
+        assert len(got) == len(want)
+        for g, w in zip(got, want, strict=True):
+            same(g, w)
+    elif isinstance(want, float):
+        assert got == pytest.approx(want, rel=1e-7, abs=1e-12)
+    else:
+        assert got == want
+
+
 def test_saved_runs_still_come_out_the_same():
     """demo/sandbox.js is checked against the same file."""
     path = Path(__file__).with_name("sandbox_runs.json")
@@ -16,7 +32,7 @@ def test_saved_runs_still_come_out_the_same():
         s = saved["scenario"]
         s["arms"] = [Arm(**a) for a in s["arms"]]
         s["stages"] = tuple(tuple(x) for x in s["stages"])
-        assert json.loads(json.dumps(simulate(Scenario(**s)))) == saved["run"]
+        same(json.loads(json.dumps(simulate(Scenario(**s)))), saved["run"])
 
 
 def test_totals_match_the_exposure_log_and_the_scorecard():
