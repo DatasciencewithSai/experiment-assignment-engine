@@ -58,3 +58,18 @@ def test_api(monkeypatch, tmp_path):
     assert len(exposures.read("checkout_button").first) == sum(r["logged"] for r in replies) > 0
     client.post("/assign", json={"experiment": "checkout_copy", "unit_id": "user-1"})
     assert exposures.read("checkout_copy").first == {}
+
+    new = {"key": "t", "layer": "new", "variants": ["control", "b"], "guardrail_base": 0.05}
+    new["stages"] = [[500, 1], [10_000, 1]]
+    assert client.post("/experiments", json=new).status_code == 200
+    assert client.post("/experiments", json=new).status_code == 409
+    assert client.post("/experiments/nope/start").status_code == 404
+    assert client.post("/experiments/t/start").json()["status"] == "running"
+    totals = {"users": [500, 500], "guardrail": [25, 25]}
+    assert client.post("/experiments/t/review", json=totals).json()["action"] == "advance"
+    assert client.post("/experiments/t/review", json={**totals, "users": [5]}).status_code == 409
+    assert client.post("/experiments/t/launch?winner=b").json()["winner"] == "b"
+    assert client.post("/assign", json={"experiment": "t", "unit_id": "u"}).json()["variant"] == "b"
+    actions = [h["action"] for h in client.get("/history").json()]
+    assert actions == ["created", "started", "advanced", "launched"]
+    assert len(client.get("/experiments").json()) == 4

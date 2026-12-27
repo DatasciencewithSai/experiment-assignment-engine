@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "experiment-assignment-engine"
-version = "0.2.0"
+version = "0.3.0"
 description = "Deterministic user assignment for A/B tests, with simulations that check the split is fair"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -28,6 +28,7 @@ dev = [
 
 [project.scripts]
 assign = "assignment.cli:main"
+sandbox = "assignment.sandbox:main"
 
 [tool.hatch.metadata]
 allow-direct-references = true  # abtest is installed from GitHub

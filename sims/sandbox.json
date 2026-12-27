@@ -1,0 +1,376 @@
+{
+  "runs": 400,
+  "no_effect": {
+    "results": {
+      "inconclusive": 377,
+      "ship": 10,
+      "don't ship": 11,
+      "rolled back": 1,
+      "invalid": 1
+    },
+    "winners": {
+      "B": 10
+    },
+    "traffic_at_the_end": {
+      "100.0": 399,
+      "50.0": 1
+    },
+    "median_day": 14.0,
+    "finished": 398,
+    "called_a_difference": {
+      "planned": {
+        "rate": 0.052763819095477386,
+        "ci95": [
+          0.033,
+          0.08
+        ]
+      },
+      "peek": {
+        "rate": 0.2889447236180904,
+        "ci95": [
+          0.245,
+          0.336
+        ]
+      },
+      "msprt": {
+        "rate": 0.010050251256281407,
+        "ci95": [
+          0.003,
+          0.026
+        ]
+      },
+      "cuped": {
+        "rate": 0.06281407035175879,
+        "ci95": [
+          0.041,
+          0.091
+        ]
+      },
+      "bayes": {
+        "rate": 0.052763819095477386,
+        "ci95": [
+          0.033,
+          0.08
+        ]
+      }
+    },
+    "uncorrected": {
+      "rate": 0.052763819095477386,
+      "ci95": [
+        0.033,
+        0.08
+      ]
+    },
+    "median_day_better": {
+      "planned": 14.0,
+      "peek": 5,
+      "msprt": 8,
+      "cuped": 14,
+      "bayes": 14.0
+    }
+  },
+  "lift_10": {
+    "results": {
+      "inconclusive": 63,
+      "ship": 332,
+      "invalid": 4,
+      "rolled back": 1
+    },
+    "winners": {
+      "B": 332
+    },
+    "traffic_at_the_end": {
+      "100.0": 399,
+      "25.0": 1
+    },
+    "median_day": 14.0,
+    "finished": 395,
+    "called_a_difference": {
+      "planned": {
+        "rate": 0.8405063291139241,
+        "ci95": [
+          0.801,
+          0.875
+        ]
+      },
+      "peek": {
+        "rate": 0.9088607594936708,
+        "ci95": [
+          0.876,
+          0.935
+        ]
+      },
+      "msprt": {
+        "rate": 0.49873417721518987,
+        "ci95": [
+          0.448,
+          0.549
+        ]
+      },
+      "cuped": {
+        "rate": 0.9189873417721519,
+        "ci95": [
+          0.888,
+          0.944
+        ]
+      },
+      "bayes": {
+        "rate": 0.8430379746835444,
+        "ci95": [
+          0.803,
+          0.877
+        ]
+      }
+    },
+    "uncorrected": {
+      "rate": 0.8405063291139241,
+      "ci95": [
+        0.801,
+        0.875
+      ]
+    },
+    "median_day_better": {
+      "planned": 14.0,
+      "peek": 9,
+      "msprt": 12,
+      "cuped": 14,
+      "bayes": 14
+    }
+  },
+  "lift_20": {
+    "results": {
+      "ship": 395,
+      "rolled back": 1,
+      "inconclusive": 1,
+      "invalid": 3
+    },
+    "winners": {
+      "B": 395
+    },
+    "traffic_at_the_end": {
+      "100.0": 397,
+      "50.0": 1,
+      "25.0": 2
+    },
+    "median_day": 14.0,
+    "finished": 396,
+    "called_a_difference": {
+      "planned": {
+        "rate": 0.9974747474747475,
+        "ci95": [
+          0.986,
+          1.0
+        ]
+      },
+      "peek": {
+        "rate": 1.0,
+        "ci95": [
+          0.991,
+          1.0
+        ]
+      },
+      "msprt": {
+        "rate": 0.9949494949494949,
+        "ci95": [
+          0.982,
+          0.999
+        ]
+      },
+      "cuped": {
+        "rate": 0.9974747474747475,
+        "ci95": [
+          0.986,
+          1.0
+        ]
+      },
+      "bayes": {
+        "rate": 0.9974747474747475,
+        "ci95": [
+          0.986,
+          1.0
+        ]
+      }
+    },
+    "uncorrected": {
+      "rate": 0.9974747474747475,
+      "ci95": [
+        0.986,
+        1.0
+      ]
+    },
+    "median_day_better": {
+      "planned": 14,
+      "peek": 6.0,
+      "msprt": 9.0,
+      "cuped": 14,
+      "bayes": 14
+    }
+  },
+  "bad_launch": {
+    "results": {
+      "rolled back": 400
+    },
+    "winners": {},
+    "traffic_at_the_end": {
+      "5.0": 287,
+      "25.0": 113
+    },
+    "median_day": 3.0,
+    "finished": 0
+  },
+  "lost_logs": {
+    "results": {
+      "invalid": 399,
+      "rolled back": 1
+    },
+    "winners": {},
+    "traffic_at_the_end": {
+      "50.0": 204,
+      "100.0": 62,
+      "25.0": 129,
+      "5.0": 5
+    },
+    "median_day": 7.0,
+    "finished": 0
+  },
+  "three_no_effect": {
+    "results": {
+      "inconclusive": 389,
+      "ship": 7,
+      "invalid": 3,
+      "rolled back": 1
+    },
+    "winners": {
+      "D": 3,
+      "B": 1,
+      "C": 3
+    },
+    "traffic_at_the_end": {
+      "100.0": 398,
+      "5.0": 1,
+      "25.0": 1
+    },
+    "median_day": 26.0,
+    "finished": 396,
+    "called_a_difference": {
+      "planned": {
+        "rate": 0.03535353535353535,
+        "ci95": [
+          0.019,
+          0.059
+        ]
+      },
+      "peek": {
+        "rate": 0.6262626262626263,
+        "ci95": [
+          0.577,
+          0.674
+        ]
+      },
+      "msprt": {
+        "rate": 0.007575757575757576,
+        "ci95": [
+          0.002,
+          0.022
+        ]
+      },
+      "cuped": {
+        "rate": 0.03282828282828283,
+        "ci95": [
+          0.018,
+          0.055
+        ]
+      },
+      "bayes": {
+        "rate": 0.03282828282828283,
+        "ci95": [
+          0.018,
+          0.055
+        ]
+      }
+    },
+    "uncorrected": {
+      "rate": 0.10101010101010101,
+      "ci95": [
+        0.073,
+        0.135
+      ]
+    },
+    "median_day_better": {
+      "planned": 26,
+      "peek": 7.0,
+      "msprt": 23,
+      "cuped": 26.0,
+      "bayes": 26
+    }
+  },
+  "three_one_winner": {
+    "results": {
+      "ship": 308,
+      "rolled back": 5,
+      "inconclusive": 86,
+      "invalid": 1
+    },
+    "winners": {
+      "C": 308
+    },
+    "traffic_at_the_end": {
+      "100.0": 398,
+      "50.0": 1,
+      "25.0": 1
+    },
+    "median_day": 26.0,
+    "finished": 394,
+    "called_a_difference": {
+      "planned": {
+        "rate": 0.7893401015228426,
+        "ci95": [
+          0.746,
+          0.829
+        ]
+      },
+      "peek": {
+        "rate": 0.9796954314720813,
+        "ci95": [
+          0.96,
+          0.991
+        ]
+      },
+      "msprt": {
+        "rate": 0.5126903553299492,
+        "ci95": [
+          0.462,
+          0.563
+        ]
+      },
+      "cuped": {
+        "rate": 0.8908629441624365,
+        "ci95": [
+          0.856,
+          0.92
+        ]
+      },
+      "bayes": {
+        "rate": 0.7842639593908629,
+        "ci95": [
+          0.74,
+          0.824
+        ]
+      }
+    },
+    "uncorrected": {
+      "rate": 0.9035532994923858,
+      "ci95": [
+        0.87,
+        0.931
+      ]
+    },
+    "median_day_better": {
+      "planned": 26.0,
+      "peek": 10.0,
+      "msprt": 19.0,
+      "cuped": 26.0,
+      "bayes": 26.0
+    }
+  }
+}
