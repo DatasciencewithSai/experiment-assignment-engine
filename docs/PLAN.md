@@ -92,7 +92,11 @@ Still open across the repos: sample size math exists in three versions. See `doc
 
 ## Design: causal inference mode
 
-Status: proposed. It answers one question: when a launch can't be randomized, which method finds the true
+**Update, 27 December:** the simulated launches, scoring and demo now live in `causal_inference_observational`, on the
+branch `claude/dress-rehearsal`. They go further than this design: twelve methods, and a rule that picks one or
+refuses. Build steps 2 to 4 below are covered there, so don't build them here too. Step 1 is still needed.
+
+Status: partly superseded. It answers one question: when a launch can't be randomized, which method finds the true
 effect, and when does it mislead you?
 
 ### Two launches to simulate
