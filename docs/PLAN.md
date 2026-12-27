@@ -3,6 +3,27 @@
 **Goal:** show how the core of an A/B testing platform works: who gets which variant, why the split can
 be trusted, and what breaks when it is done badly.
 
+## Start here (27 December 2026)
+
+Everything under [Status](#status) is built, tested and on `main`. It all runs on simulated data.
+
+- **Live demo:** <https://datasciencewithsai.github.io/experiment-assignment-engine/demo/>, published by
+  GitHub Pages. Pages must be set to the `main` branch, `/ (root)` folder. If the page's first heading is
+  not "Experimentation sandbox", it is publishing an old branch.
+- **Try it locally:** open `demo/index.html` and keep the whole folder together, or run
+  `sandbox --lift 0.10`.
+- **Next piece:** not chosen yet. The candidates are under [Next](#next), with a suggested first pick.
+
+| Repo | Its job |
+|---|---|
+| `experiment-assignment-engine` (this one) | Assign, roll out, log exposures, simulate, demo |
+| [`experimentation_ab_testing`](https://github.com/DatasciencewithSai/experimentation_ab_testing) | `abtest`: all the A/B test statistics. This repo installs it at a pinned commit |
+| [`causal_inference_observational`](https://github.com/DatasciencewithSai/causal_inference_observational) | `causal`: methods for changes that can't be randomized |
+| [`sample-size-calculator-ab-test`](https://github.com/DatasciencewithSai/sample-size-calculator-ab-test) | Planning tools: Streamlit calculator and MCP server |
+
+Still open across the repos: sample size math exists in three versions. See `docs/REPO_PLAN.md` in
+`experimentation_ab_testing`.
+
 ## How a decision is made
 
 1. **Can this user be in the test?** Is the experiment running, does the user match the targeting, and are
@@ -57,12 +78,20 @@ be trusted, and what breaks when it is done badly.
 
 ## Next
 
-1. **Host the service** as a Databricks App beside the sample size calculator, with exposures in a Delta
-   table instead of SQLite.
-2. **mSPRT on real data.** `analysis.py` still waits for the planned size; the sandbox shows how the
+1. **Causal inference mode in the sandbox (suggested first).** Some launches can't be randomized, such as a
+   change that reaches everyone in one market at once. Simulate one with a true effect you choose, then
+   compare methods against that truth.
+   - Start with difference-in-differences and propensity weighting: `causal` already has both.
+   - Include a case where each method fails, such as markets that were already on different trends.
+   - Later: synthetic control and regression discontinuity, once they are added to `causal`.
+   - Done when repeated runs show how often each method finds the truth, as `sims/sandbox.py` does now.
+2. **More realistic simulation:** revenue per user, outcomes that arrive days later, returning visitors,
+   weekly patterns.
+3. **mSPRT on real data.** `analysis.py` still waits for the planned size; the sandbox shows how the
    always-valid test would let it stop early.
-3. **More metrics in the sandbox:** revenue per user, delayed outcomes, returning visitors, weekly patterns.
-4. **Later:** sticky storage for changing weights mid-test, assignment by household or account,
+4. **Databricks for the data half.** Store exposures in a Delta table and run the analysis there. Assignment
+   itself belongs next to the product, where it can answer in milliseconds.
+5. **Later:** sticky storage for changing weights mid-test, assignment by household or account,
    balanced (stratified) splits for small samples.
 
 ## Not covered
